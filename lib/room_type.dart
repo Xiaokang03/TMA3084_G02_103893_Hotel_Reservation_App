@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+// Available room preferences
 enum RoomPreference { single, double, family }
 
+// Room information model
 class RoomType {
   final RoomPreference preference;
   final String name;
   final IconData icon;
   final String description;
+
   bool isExpanded;
 
   RoomType({
@@ -18,6 +21,7 @@ class RoomType {
   });
 }
 
+// Generate room list based on the selected preference
 List<RoomType> buildRooms(RoomPreference preferred) {
   return [
     RoomType(

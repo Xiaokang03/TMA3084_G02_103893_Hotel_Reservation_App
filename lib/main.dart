@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'booking_form_page.dart';
+import 'home_page.dart';
 
 void main() {
   runApp(const HotelReservationApp());
@@ -15,10 +15,11 @@ class HotelReservationApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Hotel Reservation App',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0878D1)),
+        scaffoldBackgroundColor: const Color(0xFFF5F7FA),
         useMaterial3: true,
       ),
-      home: const BookingFormPage(),
+      home: const HomePage(),
     );
   }
 }

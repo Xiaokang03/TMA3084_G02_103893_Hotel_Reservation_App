@@ -1,34 +1,45 @@
-name: Flutter CI
+name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
-    branches: [main, dev]
+    branches: [main]
+
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
-
-      - name: Install dependencies
+          cache: true
+      - name: Install packages
         run: flutter pub get
-
-      - name: Analyze project
+      - name: Analyze
         run: flutter analyze
-
       - name: Run tests with coverage
         run: flutter test --coverage
-
-      - name: Upload coverage report
+      - name: Check the coverage threshold
+        run: |
+          min=60
+          total=$(awk -F: '
+            /^LF:/ { lf += $2 }
+            /^LH:/ { lh += $2 }
+            END { printf "%.1f", 100 * lh / lf }
+          ' coverage/lcov.info)
+          echo "Line coverage: ${total}% (minimum ${min}%)"
+          if awk -v c="$total" -v m="$min" 'BEGIN { exit !(c >= m) }'; then
+            echo "Coverage gate passed"
+          else
+            echo "Coverage is below ${min}%"
+            exit 1
+          fi
+      - name: Upload the coverage report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: flutter-coverage-report
+          name: coverage-report
           path: coverage/lcov.info
+          retention-days: 14
