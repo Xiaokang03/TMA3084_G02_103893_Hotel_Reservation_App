@@ -1,3 +1,4 @@
+//still in a draft
 import 'package:flutter/material.dart';
 
 import 'booking_form_page.dart';
@@ -12,7 +13,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
-  String _destination = 'Kuala Lumpur';
+  String _destination = 'Labuan';
   DateTime? _checkIn;
   DateTime? _checkOut;
   int _guests = 2;
