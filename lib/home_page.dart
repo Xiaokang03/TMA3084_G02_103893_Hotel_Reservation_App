@@ -1,7 +1,11 @@
-//still in a draft
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'booking_form_page.dart';
+import 'service_page.dart';
+import 'services/auth_service.dart';
+import 'auth/welcome_page.dart';
+import 'ai_assistant_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,6 +16,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
+  bool _isLoggingOut = false;
 
   String _destination = 'Labuan';
   DateTime? _checkIn;
@@ -20,6 +25,7 @@ class _HomePageState extends State<HomePage> {
   int _rooms = 1;
 
   final Color primaryBlue = const Color(0xFF0878D1);
+  final AuthService _authService = AuthService();
 
   Future<void> _selectDate(bool isCheckIn) async {
     final now = DateTime.now();
@@ -193,6 +199,13 @@ class _HomePageState extends State<HomePage> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const BookingFormPage()),
+    );
+  }
+
+  void _openServicePage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ServicePage()),
     );
   }
 
@@ -482,11 +495,29 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _openServicePage,
+                    icon: const Icon(Icons.room_service),
+                    label: const Text('Explore Hotel Services'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: primaryBlue,
+                      side: BorderSide(color: primaryBlue),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
                 _sectionTitle('Recommended Hotels', action: 'See all'),
                 const SizedBox(height: 12),
                 _hotelCard(
@@ -518,20 +549,120 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: _selectedIndex == 0
-          ? _homeContent()
-          : Center(
-              child: Text(
-                ['Home', 'Saved', 'Bookings', 'Account'][_selectedIndex],
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+  Widget _accountContent() {
+    final user = FirebaseAuth.instance.currentUser;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 45,
+              backgroundColor: primaryBlue.withValues(alpha: 0.1),
+              child: Icon(Icons.person, size: 48, color: primaryBlue),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'My Account',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              user?.email ?? 'No email available',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _isLoggingOut ? null : _logout,
+                icon: const Icon(Icons.logout),
+                label: Text(_isLoggingOut ? 'Logging out...' : 'Logout'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryBlue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text('Are you sure you want to logout?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true || !mounted) return;
+
+    setState(() => _isLoggingOut = true);
+
+    try {
+      await _authService.logout();
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const WelcomePage()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() => _isLoggingOut = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to logout. Please try again.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _homeContent(),
+          const AiAssistantPage(),
+          const Center(
+            child: Text(
+              'Bookings',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+          ),
+          _accountContent(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
@@ -544,9 +675,9 @@ class _HomePageState extends State<HomePage> {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.favorite_border),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Saved',
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome),
+            label: 'AI Assistant',
           ),
           NavigationDestination(
             icon: Icon(Icons.confirmation_number_outlined),

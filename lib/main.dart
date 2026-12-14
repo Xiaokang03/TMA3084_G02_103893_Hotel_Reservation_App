@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
-import 'home_page.dart';
+import 'firebase_options.dart';
+import 'auth/welcome_page.dart';
+import 'auth/register_page.dart';
+import 'auth/login_page.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: const AndroidDebugProvider(),
+  );
+
   runApp(const HotelReservationApp());
 }
 
@@ -19,7 +32,11 @@ class HotelReservationApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF5F7FA),
         useMaterial3: true,
       ),
-      home: const HomePage(),
+      home: const WelcomePage(),
+      routes: {
+        '/register': (context) => const RegisterPage(),
+        '/login': (context) => const LoginPage(),
+      },
     );
   }
 }
