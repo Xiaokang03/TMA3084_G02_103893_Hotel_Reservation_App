@@ -382,7 +382,7 @@ class _MapScreenState extends State<MapScreen> {
         Marker(
           point: fcSitLocation,
           width: 160,
-          height: 75,
+          height: 90,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

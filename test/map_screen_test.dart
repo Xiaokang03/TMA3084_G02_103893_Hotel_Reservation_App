@@ -109,8 +109,8 @@ void main() {
       await fakeFirestore.collection('hotels').add({
         'name': 'Test Hotel',
         'address': 'Kuching, Sarawak',
-        'latitude': 1.5535,
-        'longitude': 110.3593,
+        'latitude': 1.4684,
+        'longitude': 110.4290,
       });
 
       await tester.pumpWidget(createTestWidget());
@@ -128,15 +128,15 @@ void main() {
       await fakeFirestore.collection('hotels').add({
         'name': 'Hotel One',
         'address': 'Kuching',
-        'latitude': 1.5535,
-        'longitude': 110.3593,
+        'latitude': 1.4684,
+        'longitude': 110.4290,
       });
 
       await fakeFirestore.collection('hotels').add({
         'name': 'Hotel Two',
-        'address': 'Miri',
-        'latitude': 4.3995,
-        'longitude': 113.9914,
+        'address': 'Kuching',
+        'latitude': 1.4720,
+        'longitude': 110.4340,
       });
 
       await tester.pumpWidget(createTestWidget());
@@ -155,8 +155,8 @@ void main() {
       await fakeFirestore.collection('hotels').add({
         'name': 'Test Hotel',
         'address': 'Kuching, Sarawak',
-        'latitude': 1.5535,
-        'longitude': 110.3593,
+        'latitude': 1.4684,
+        'longitude': 110.4290,
       });
 
       await tester.pumpWidget(createTestWidget());

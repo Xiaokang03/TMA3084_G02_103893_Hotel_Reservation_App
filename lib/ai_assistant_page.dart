@@ -13,7 +13,7 @@ class AiAssistantPage extends StatefulWidget {
 }
 
 class _AiAssistantPageState extends State<AiAssistantPage> {
-  final AiService _aiService = FirebaseAiService();
+  late final AiService _aiService = widget.aiService ?? FirebaseAiService();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
