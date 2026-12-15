@@ -37,6 +37,7 @@ class _MapScreenState extends State<MapScreen> {
 
   // Stores the latest GPS location so its marker stays visible on the map.
   LatLng? _currentLocation;
+  LatLng? _searchedPlace;
 
   @override
   void initState() {
@@ -85,7 +86,9 @@ class _MapScreenState extends State<MapScreen> {
         return;
       }
 
-      _map.move(LatLng(found.lat, found.lng), 16);
+      final searchedPlace = LatLng(found.lat, found.lng);
+      setState(() => _searchedPlace = searchedPlace);
+      _map.move(searchedPlace, 16);
 
       _showMessage('Found: ${found.address}');
     } catch (e) {
@@ -444,6 +447,56 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   // ==========================================
+  // SEARCH RESULT MARKER
+  // ==========================================
+
+  Widget _searchedPlaceMarker() {
+    final searchedPlace = _searchedPlace;
+    if (searchedPlace == null) {
+      return const SizedBox.shrink();
+    }
+
+    return MarkerLayer(
+      markers: [
+        Marker(
+          point: searchedPlace,
+          width: 130,
+          height: 80,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black26, blurRadius: 4),
+                  ],
+                ),
+                child: const Text(
+                  'Search result',
+                  style: TextStyle(
+                    color: Color(0xFFD32F2F),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.location_pin,
+                color: Color(0xFFD32F2F),
+                size: 46,
+                shadows: [Shadow(color: Colors.white, blurRadius: 5)],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==========================================
   // HOTEL MARKERS
   // ==========================================
 
@@ -666,6 +719,9 @@ class _MapScreenState extends State<MapScreen> {
 
                   // Blue marker showing the user's latest GPS location.
                   _currentLocationMarker(),
+
+                  // Red marker showing the place returned by the last search.
+                  _searchedPlaceMarker(),
                 ],
               ),
 
