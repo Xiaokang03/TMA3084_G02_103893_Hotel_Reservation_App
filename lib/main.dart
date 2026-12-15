@@ -7,10 +7,13 @@ import 'auth/welcome_page.dart';
 import 'auth/register_page.dart';
 import 'auth/login_page.dart';
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await dotenv.load(fileName: '.env');
 
   await FirebaseAppCheck.instance.activate(
     providerAndroid: const AndroidDebugProvider(),

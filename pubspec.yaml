@@ -39,9 +39,16 @@ dependencies:
   cloud_firestore: ^7.2.0
   firebase_ai: ^5.2.0
   firebase_app_check: ^0.5.2
+  free_map: ^2.5.0
+  geolocator: ^14.0.2
+  flutter_dotenv: ^6.0.2
+  flutter_map: ^8.4.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -63,6 +70,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - .env
 
   # To add assets to your application, add an assets section, like this:
   # assets:

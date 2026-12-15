@@ -4,7 +4,9 @@ import 'ai_service.dart';
 import 'firebase_ai_service.dart';
 
 class AiAssistantPage extends StatefulWidget {
-  const AiAssistantPage({super.key});
+  final AiService? aiService;
+
+  const AiAssistantPage({super.key, this.aiService});
 
   @override
   State<AiAssistantPage> createState() => _AiAssistantPageState();

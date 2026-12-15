@@ -4,14 +4,16 @@ import 'models/service_model.dart';
 import 'services/firestore_service.dart';
 
 class ServicePage extends StatefulWidget {
-  const ServicePage({super.key});
+  final FirestoreService firestoreService;
+
+  const ServicePage({super.key, required this.firestoreService});
 
   @override
   State<ServicePage> createState() => _ServicePageState();
 }
 
 class _ServicePageState extends State<ServicePage> {
-  final FirestoreService _firestoreService = FirestoreService();
+  FirestoreService get _firestoreService => widget.firestoreService;
 
   final Color primaryBlue = const Color(0xFF0878D1);
 

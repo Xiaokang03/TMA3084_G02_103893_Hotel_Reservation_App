@@ -6,6 +6,8 @@ import 'service_page.dart';
 import 'services/auth_service.dart';
 import 'auth/welcome_page.dart';
 import 'ai_assistant_page.dart';
+import 'map_screen.dart';
+import 'services/firestore_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -205,7 +207,9 @@ class _HomePageState extends State<HomePage> {
   void _openServicePage() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const ServicePage()),
+      MaterialPageRoute(
+        builder: (context) => ServicePage(firestoreService: FirestoreService()),
+      ),
     );
   }
 
@@ -495,7 +499,6 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -653,13 +656,8 @@ class _HomePageState extends State<HomePage> {
         index: _selectedIndex,
         children: [
           _homeContent(),
+          const MapScreen(),
           const AiAssistantPage(),
-          const Center(
-            child: Text(
-              'Bookings',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-          ),
           _accountContent(),
         ],
       ),
@@ -675,14 +673,14 @@ class _HomePageState extends State<HomePage> {
             label: 'Home',
           ),
           NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'Map',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.auto_awesome_outlined),
             selectedIcon: Icon(Icons.auto_awesome),
             label: 'AI Assistant',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.confirmation_number_outlined),
-            selectedIcon: Icon(Icons.confirmation_number),
-            label: 'Bookings',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
